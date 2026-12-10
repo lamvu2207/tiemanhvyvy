@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiệm ảnh VyVy</title>
+<style>
+  :root {
+    --accent: #b07a3a;
+    --accent-2: #d9a062;
+    --ink: #2a2521;
+    --muted: #7d7166;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(246,196,160,.55), transparent 45%),
+      radial-gradient(circle at 88% 25%, rgba(189,224,230,.5), transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(232,206,240,.45), transparent 55%),
+      linear-gradient(160deg, #fbf6ef 0%, #f3ebe0 60%, #ebe2d4 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 48px 24px 64px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  /* Đầu trang */
+  header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
+    padding-bottom: 32px; border-bottom: 1px solid rgba(176,122,58,.3);
+    animation: fadeUp .8s ease both;
+  }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .avatar {
+    width: 128px; height: 128px; border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--accent); box-shadow: 0 0 0 6px rgba(176,122,58,.12);
+    transition: transform .5s ease;
+  }
+  .avatar:hover { transform: rotate(-6deg) scale(1.05); }
+  .eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 12px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+  h1 {
+    margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400;
+    font-size: 58px; line-height: 1.05; letter-spacing: -.5px;
+    background: linear-gradient(90deg, #2a2521, var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+
+  .btns button {
+    display: inline-block; margin-left: 8px; padding: 12px 26px;
+    border: 1px solid var(--accent); border-radius: 999px; color: var(--accent);
+    background: rgba(255,255,255,.6); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .btns button:hover { transform: translateY(-2px); background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(176,122,58,.25); }
+
+  /* Giới thiệu */
+  .intro { margin: 32px 0 0; max-width: 700px; color: #5a5049; line-height: 1.8; font-size: 16px; animation: fadeUp .8s .15s ease both; }
+  .intro p { margin: 0 0 12px; }
+
+  /* Nhãn mục */
+  .label {
+    margin: 56px 0 20px; display: flex; align-items: center; gap: 16px;
+    color: var(--accent); font-size: 13px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600;
+  }
+  .label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(176,122,58,.5), transparent); }
+
+  /* Lưới ảnh xếp cột: giữ đúng tỷ lệ ngang/dọc */
+  .grid { column-count: 3; column-gap: 14px; }
+  .grid img {
+    width: 100%; height: auto; display: block; margin-bottom: 14px; break-inside: avoid; cursor: pointer;
+    border-radius: 14px; border: 1px solid rgba(176,122,58,.2);
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease, filter .4s ease, box-shadow .4s ease;
+  }
+  .grid img.show { opacity: 1; transform: translateY(0); }
+  .grid img.show:hover { filter: brightness(1.03); transform: translateY(-4px) scale(1.01); box-shadow: 0 18px 40px rgba(80,60,40,.25), 0 0 0 1px var(--accent); position: relative; z-index: 1; }
+
+  /* Xem ảnh toàn màn hình */
+  #lb {
+    display: none; position: fixed; inset: 0; background: rgba(251,246,239,.97);
+    align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; padding: 24px;
+  }
+  #lb.on { display: flex; animation: fadeIn .35s ease both; }
+  #lb img { max-width: 100%; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(80,60,40,.25); animation: popIn .35s ease both; }
+  #lb .lb-close {
+    position: fixed; top: 14px; right: 18px; background: none; border: none;
+    color: var(--accent); font-size: 40px; cursor: pointer; line-height: 1;
+  }
+
+  /* Bảng giá */
+  #price { display: none; position: fixed; inset: 0; background: rgba(60,45,30,.35); align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+  #price.on { display: flex; animation: fadeIn .3s ease both; }
+  .panel {
+    background: #fffdf9; border: 1px solid rgba(176,122,58,.3);
+    border-radius: 20px; max-width: 580px; width: 100%; padding: 36px; position: relative;
+    box-shadow: 0 30px 80px rgba(80,60,40,.25); animation: popIn .35s ease both;
+  }
+  .panel h2 {
+    margin: 0 0 22px; font-family: Georgia, serif; font-weight: 400; font-size: 36px;
+    color: var(--accent);
+  }
+  .close { position: absolute; top: 14px; right: 18px; background: none; border: none; color: var(--muted); font-size: 30px; cursor: pointer; transition: color .2s ease, transform .2s ease; }
+  .close:hover { color: var(--accent); transform: rotate(90deg); }
+  .plan { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 12px; margin: 0 -12px; border-radius: 12px; border-top: 1px solid rgba(176,122,58,.15); transition: background .2s ease; }
+  .plan:hover { background: rgba(217,160,98,.12); }
+  .plan:last-of-type { border-bottom: 1px solid rgba(176,122,58,.15); }
+  .plan h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .plan p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .plan .cost { font-size: 20px; white-space: nowrap; color: var(--accent); font-weight: 600; }
+  .note { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 900px) {
+    .grid { column-count: 2; }
+  }
+  @media (max-width: 600px) {
+    h1 { font-size: 40px; }
+    .avatar { width: 96px; height: 96px; }
+    .grid { column-count: 2; column-gap: 10px; }
+    .grid img { margin-bottom: 10px; }
+    .panel { padding: 24px; }
+    .btns button { margin-left: 0; margin-right: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .grid img { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <img class="avatar" src="avatar.jpg" alt="VyVy Studio">
+      <div>
+        <p class="eyebrow">Nhiếp ảnh kỷ yếu</p>
+        <h1>Tiệm ảnh VyVy</h1>
+        <p class="sub">Nhiếp ảnh kỷ yếu · Chạm vào ảnh bất kỳ để xem toàn màn hình</p>
+      </div>
+    </div>
+    <div class="btns">
+      <button type="button" id="openPrice">Bảng giá</button>
+    </div>
+  </header>
+
+  <div class="intro">
+    <p>Tiệm ảnh VyVy chuyên chụp ảnh kỷ yếu cá nhân, áo dài, ngoại cảnh.
+    <p> Ghi lại những khoảnh khắc đẹp và tự nhiên nhất, màu ảnh tươi sáng trong trẻo, đầy đủ phụ kiện: đèn giả nắng, súng bong bóng v.v để phục vụ cho buổi chụp.
+ <p class="contact">Liên hệ đặt lịch: <a href="https://web.facebook.com/tiemanhvyvy" target="_blank">Facebook VyVy Studio</a></p>                                         
+   
+   
+  </div>
+
+  <div class="label">Kỷ yếu</div>
+  <div class="grid">
+    <img src="anh1.jpg" alt="Kỷ yếu 1">
+    <img src="anh2.jpg" alt="Kỷ yếu 2">
+    <img src="anh3.jpg" alt="Kỷ yếu 3">
+    <img src="anh4.jpg" alt="Kỷ yếu 4">
+    <img src="anh5.jpg" alt="Kỷ yếu 5">
+    <img src="anh6.jpg" alt="Kỷ yếu 6">
+ 
+   
+    <img src="anh9.jpg" alt="Kỷ yếu 9">
+    <img src="anh10.jpg" alt="Kỷ yếu 10">
+    <img src="anh11.jpg" alt="Kỷ yếu 11">
+    <img src="anh12.jpg" alt="Kỷ yếu 12">
+    <img src="anh13.jpg" alt="Kỷ yếu 13">
+    <img src="anh14.jpg" alt="Kỷ yếu 14">
+    <img src="anh15.jpg" alt="Kỷ yếu 15">
+    <img src="anh16.jpg" alt="Kỷ yếu 16">
+    <img src="anh17.jpg" alt="Kỷ yếu 17">
+    <img src="anh18.jpg" alt="Kỷ yếu 18">
+    <img src="anh19.jpg" alt="Kỷ yếu 19">
+    
+  </div>
+
+  <div class="label">Ngoại cảnh</div>
+  <div class="grid">
+    <img src="anh21.jpg" alt="Ngoại cảnh 1">
+    <img src="anh22.jpg" alt="Ngoại cảnh 2">
+    <img src="anh23.jpg" alt="Ngoại cảnh 3">
+    <img src="anh24.jpg" alt="Ngoại cảnh 4">
+    <img src="anh25.jpg" alt="Ngoại cảnh 5">
+    <img src="anh26.jpg" alt="Ngoại cảnh 6">
+    <img src="anh27.jpg" alt="Ngoại cảnh 7">
+    <img src="anh28.jpg" alt="Ngoại cảnh 8">
+    <img src="anh29.jpg" alt="Ngoại cảnh 9">
+    <img src="anh30.jpg" alt="Ngoại cảnh 10">
+  </div>
+
+</div>
+
+<!-- Xem ảnh toàn màn hình -->
+<div id="lb">
+  <button type="button" class="lb-close" id="closeLb" aria-label="Đóng">×</button>
+  <img id="lbimg" src="" alt="">
+</div>
+
+<!-- Bảng giá -->
+<div id="price">
+  <div class="panel">
+    <button class="close" id="closePrice" aria-label="Đóng">×</button>
+    <h2>Bảng giá</h2>
+
+    <div class="plan">
+      <div>
+        <h3>Gói cơ bản nửa ngày</h3>
+        <p>Chụp nửa ngày sáng hoặc chiều</p>
+      </div>
+      <div class="cost">900.000đ</div>
+    </div>
+
+    <div class="plan">
+      <div>
+        <h3>Gói cả ngày</h3>
+        <p>Cả ngày từ 7h-17h không giới hạn file</p>
+      </div>
+      <div class="cost">1.500.000đ</div>
+    </div>
+
+
+
+    <p class="note">Giá chưa bao gồm di chuyển ngoài khu vực. Liên hệ để được báo giá chi tiết.</p>
+  </div>
+</div>
+
+<script>
+  // Ảnh lưới hiện dần khi cuộn tới
+  const imgs = document.querySelectorAll('.grid img');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('show');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  imgs.forEach((img, i) => {
+    img.style.transitionDelay = (i % 3) * 0.08 + 's';
+    observer.observe(img);
+  });
+
+  // Xem ảnh toàn màn hình
+  const lb = document.getElementById('lb');
+  const lbimg = document.getElementById('lbimg');
+  imgs.forEach(img => {
+    img.addEventListener('click', () => {
+      lbimg.src = img.src;
+      lb.classList.add('on');
+    });
+  });
+  function closeLb() { lb.classList.remove('on'); }
+  document.getElementById('closeLb').addEventListener('click', closeLb);
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+  // Bảng giá
+  const price = document.getElementById('price');
+  document.getElementById('openPrice').addEventListener('click', () => {
+    price.classList.add('on');
+  });
+  document.getElementById('closePrice').addEventListener('click', () => {
+    price.classList.remove('on');
+  });
+  price.addEventListener('click', e => {
+    if (e.target === price) price.classList.remove('on');
+  });
+</script>
+</body>
+</html>
